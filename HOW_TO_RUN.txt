@@ -1,0 +1,343 @@
+================================================================================
+   BATTERY ASSEMBLY VISION INSPECTION SYSTEM
+   Step-by-Step Execution Guide (Error-Free)
+   Project ID: PRJ-202611-CSE-001
+================================================================================
+
+   Last Updated: 28-Nov-2026
+   Tested On: Windows 11, Python 3.11.9
+
+================================================================================
+   TABLE OF CONTENTS
+================================================================================
+
+   1. Prerequisites
+   2. Quick Start (3 Steps)
+   3. Detailed Setup Instructions
+   4. Using the Application
+   5. Troubleshooting
+   6. Project Architecture
+
+================================================================================
+   1. PREREQUISITES
+================================================================================
+
+   Before running this project, make sure you have:
+
+   [✓] Python 3.10 or higher installed
+       - Download from: https://www.python.org/downloads/
+       - During installation, CHECK "Add Python to PATH"
+       - To verify: Open Command Prompt and type: python --version
+
+   [✓] pip (Python package manager) - comes with Python
+       - To verify: pip --version
+
+   [✓] At least 4 GB free disk space (for dependencies)
+
+   [✓] Internet connection (only for first-time dependency installation)
+
+================================================================================
+   2. QUICK START (3 STEPS)
+================================================================================
+
+   Open Command Prompt (cmd.exe) or PowerShell and run these commands:
+
+   STEP 1: Navigate to the project folder
+   ----------------------------------------
+   cd "d:\Immanual\Deepak project\battery-assembly-vision"
+
+   STEP 2: Install dependencies (first time only)
+   ------------------------------------------------
+   pip install -r requirements.txt
+
+   STEP 3: Start the application
+   ------------------------------------------------
+   python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+   STEP 4: Open in browser
+   ------------------------------------------------
+   Open your web browser and go to:
+
+       http://127.0.0.1:8000
+
+   That's it! The application is running.
+
+================================================================================
+   3. DETAILED SETUP INSTRUCTIONS
+================================================================================
+
+   === STEP 1: Open Command Prompt ===
+
+   Press Windows+R, type "cmd", press Enter.
+   OR search for "Command Prompt" in Start menu.
+
+   === STEP 2: Navigate to the Project Directory ===
+
+   Type this command and press Enter:
+
+       cd "d:\Immanual\Deepak project\battery-assembly-vision"
+
+   To verify you're in the right folder, type:
+
+       dir
+
+   You should see folders: backend, frontend, models, scripts, etc.
+
+   === STEP 3: Install Python Dependencies ===
+
+   Run this command (only needed the first time):
+
+       pip install -r requirements.txt
+
+   This will install:
+       - FastAPI (web framework)
+       - Uvicorn (web server)
+       - Ultralytics (YOLO AI model)
+       - OpenCV (image processing)
+       - PyTorch (deep learning)
+       - NumPy, Pillow, Pandas, etc.
+
+   Wait for installation to complete (may take 5-10 minutes).
+
+   If you see errors about permissions, try:
+       pip install --user -r requirements.txt
+
+   === STEP 4: Start the Application Server ===
+
+   Run this command:
+
+       python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+   You should see output like:
+
+       Battery Assembly Vision Inspection System Starting...
+       Project ID: PRJ-202611-CSE-001
+       Custom battery model loaded: best.pt (8 classes)
+       Application ready. Navigate to http://localhost:8000
+       Uvicorn running on http://127.0.0.1:8000
+
+   IMPORTANT: Keep this terminal window open! Closing it stops the server.
+
+   === STEP 5: Open the Application ===
+
+   Open any web browser (Chrome, Edge, Firefox) and go to:
+
+       http://127.0.0.1:8000
+
+   OR
+
+       http://localhost:8000
+
+   The Battery Assembly Vision Dashboard will load.
+
+================================================================================
+   4. USING THE APPLICATION
+================================================================================
+
+   === DASHBOARD (Home Page) ===
+   - Shows system overview, model status, and recent inspections.
+   - Quick action buttons to navigate to different features.
+
+   === IMAGE INSPECTION ===
+   1. Click "Image Inspection" in the left sidebar.
+   2. Click the upload area or drag-and-drop an image.
+      Supported formats: JPG, JPEG, PNG, BMP, WebP (max 100MB).
+   3. Adjust the Confidence Threshold slider (default 25%).
+      Lower = more detections, Higher = fewer but more accurate.
+   4. Click "Run AI Detection" button.
+   5. Wait for processing (usually 1-5 seconds).
+   6. View results:
+      - Original image vs Annotated image (side by side)
+      - Detected components with bounding boxes
+      - Confidence scores for each detection
+      - Class-wise component counts
+      - Processing time
+   7. Download options:
+      - Download Annotated Image (with bounding boxes)
+      - Export JSON (structured detection data)
+      - Export CSV (spreadsheet format)
+
+   === VIDEO INSPECTION ===
+   1. Click "Video Inspection" in the left sidebar.
+   2. Upload a video file (MP4, AVI, MOV, MKV, max 100MB).
+   3. Set Frame Sampling Interval:
+      - 1 = process every frame (slow but thorough)
+      - 5 = process every 5th frame (faster, recommended)
+      - 10 = process every 10th frame (fastest)
+   4. Adjust Confidence Threshold.
+   5. Click "Start Processing".
+   6. Monitor progress bar and stats.
+   7. When complete, download annotated video and CSV results.
+
+   === LIVE INSPECTION (Beta) ===
+   1. Click "Live Inspection" in the left sidebar.
+   2. Click "Start Camera" (browser will request webcam permission).
+   3. Allow webcam access.
+   4. Real-time detection runs automatically.
+   5. Click "Stop Camera" when done.
+   NOTE: Webcam must be available on your computer.
+
+   === DETECTION HISTORY ===
+   - View all past inspections.
+   - Export history as CSV or JSON.
+   - Click Refresh to update the list.
+
+   === REPORTS & ANALYTICS ===
+   - View aggregate statistics.
+   - Component detection distribution.
+   - Performance metrics.
+   - Download full reports (JSON/CSV).
+
+   === ASSEMBLY SIMULATOR ===
+   - Runs synthetic battery assembly scenarios for testing.
+   - Choose from: Normal, Missing Component, Rotated, Wrong Sequence.
+   - Results are clearly marked as SIMULATED (not real AI).
+
+   === DETECTED COMPONENT CLASSES ===
+   The custom battery model (best.pt) detects these 8 classes:
+   1. b_casing        (Battery Casing)
+   2. battery_module   (Battery Module)
+   3. bms_unit         (Battery Management System)
+   4. busbar           (Busbar/Conductor)
+   5. connector        (Connector)
+   6. high_volt_cable  (High Voltage Cable)
+   7. low_volt_cable   (Low Voltage Cable)
+   8. nut              (Nut/Fastener)
+
+================================================================================
+   5. TROUBLESHOOTING
+================================================================================
+
+   PROBLEM: "python is not recognized as an internal or external command"
+   SOLUTION:
+   - Python is not in your PATH.
+   - Reinstall Python and CHECK "Add Python to PATH" during installation.
+   - Or try: py -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+   PROBLEM: "ModuleNotFoundError: No module named 'xxx'"
+   SOLUTION:
+   - Run: pip install -r requirements.txt
+   - If specific module missing: pip install <module-name>
+
+   PROBLEM: "Address already in use" or "port 8000 is in use"
+   SOLUTION:
+   - Another program is using port 8000.
+   - Either close that program, or use a different port:
+     python -m uvicorn backend.main:app --host 127.0.0.1 --port 8080
+   - Then open: http://127.0.0.1:8080
+
+   PROBLEM: "Detection Failed - Network error" on image upload
+   SOLUTION:
+   - This bug has been FIXED. If you still see it:
+   - Make sure you are running the latest code.
+   - Restart the server (Ctrl+C in terminal, then run the command again).
+   - Check the terminal for error messages.
+
+   PROBLEM: Page loads but model shows "No Model"
+   SOLUTION:
+   - The models/best.pt file may be missing or corrupted.
+   - The app will fall back to YOLOv8n COCO model (auto-downloaded).
+   - Detections will still work but show general objects, not battery parts.
+
+   PROBLEM: Very slow detection
+   SOLUTION:
+   - The app uses CPU by default (no GPU required).
+   - CPU inference takes 1-5 seconds per image (normal).
+   - For videos, increase the Frame Interval to 5 or 10.
+
+   PROBLEM: Browser shows "This site can't be reached"
+   SOLUTION:
+   - Make sure the server is running (check the terminal).
+   - Use http://127.0.0.1:8000 (not https://).
+   - If using a firewall, allow port 8000.
+
+   PROBLEM: pip install fails with permission errors
+   SOLUTION:
+   - Try: pip install --user -r requirements.txt
+   - Or run Command Prompt as Administrator.
+
+================================================================================
+   6. PROJECT ARCHITECTURE
+================================================================================
+
+   battery-assembly-vision/
+   |
+   |-- backend/                    # FastAPI Backend
+   |   |-- main.py                 # Application entry point
+   |   |-- api/                    # API route handlers
+   |   |   |-- health.py           # GET /api/health
+   |   |   |-- media.py            # POST /api/v1/media/image (& video)
+   |   |   |-- history.py          # GET /api/v1/history
+   |   |   |-- reports.py          # GET /api/v1/reports
+   |   |   |-- simulator.py        # POST /api/v1/simulator/run
+   |   |-- detection/              # AI Detection Engine
+   |   |   |-- detector.py         # Image detection + annotation
+   |   |   |-- model_loader.py     # YOLO model loading
+   |   |   |-- video_processor.py  # Video frame-by-frame processing
+   |   |-- services/               # Business Logic
+   |   |   |-- history_service.py  # Inspection history management
+   |   |-- simulator/              # Assembly Simulator
+   |       |-- assembly_simulator.py
+   |
+   |-- frontend/                   # Web Interface
+   |   |-- index.html              # Main SPA page
+   |   |-- css/style.css           # Dark industrial theme
+   |   |-- js/
+   |       |-- app.js              # Core app, navigation, dashboard
+   |       |-- image_inspect.js    # Image detection UI
+   |       |-- video_inspect.js    # Video processing UI
+   |       |-- live_inspect.js     # Webcam detection UI
+   |       |-- history.js          # Detection history UI
+   |       |-- reports.js          # Reports & analytics UI
+   |       |-- simulator.js        # Assembly simulator UI
+   |
+   |-- models/                     # AI Model Files
+   |   |-- best.pt                 # Custom battery detection model
+   |
+   |-- uploads/                    # Uploaded files (auto-created)
+   |-- outputs/                    # Annotated results (auto-created)
+   |-- reports/                    # Export files & history (auto-created)
+   |-- scripts/                    # Training & evaluation scripts
+   |   |-- train.py
+   |   |-- predict.py
+   |   |-- evaluate.py
+   |
+   |-- requirements.txt            # Python dependencies
+   |-- README.md                   # Project documentation
+   |-- HOW_TO_RUN.txt              # This file
+
+   === API ENDPOINTS ===
+
+   GET  /api/health                     - System health check
+   GET  /api/models                     - Model information
+   POST /api/v1/media/image             - Image detection
+   POST /api/v1/media/video             - Video processing (async)
+   GET  /api/v1/media/jobs/{id}         - Video job status
+   POST /api/v1/media/jobs/{id}/stop    - Stop video job
+   GET  /api/v1/outputs/{filename}      - Download annotated file
+   GET  /api/v1/exports/{filename}      - Download export file
+   GET  /api/v1/history                 - Inspection history
+   GET  /api/v1/history/{id}            - Single inspection result
+   GET  /api/v1/reports                 - Aggregate statistics
+   GET  /api/v1/reports/export/json     - Full JSON report
+   GET  /api/v1/reports/export/csv      - Full CSV report
+   GET  /api/v1/simulator/scenarios     - Available scenarios
+   POST /api/v1/simulator/run           - Run simulation
+
+================================================================================
+   TO STOP THE APPLICATION
+================================================================================
+
+   Press Ctrl+C in the terminal where the server is running.
+
+================================================================================
+   SUMMARY: 3 COMMANDS TO RUN THE APPLICATION
+================================================================================
+
+   1. cd "d:\Immanual\Deepak project\battery-assembly-vision"
+   2. pip install -r requirements.txt
+   3. python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+   Then open: http://127.0.0.1:8000
+
+================================================================================

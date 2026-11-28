@@ -1,0 +1,17 @@
+path: "D:/Immanual/Deepak project/battery-assembly-vision/datasets/Ev Battery Components.v3-v-3.0.1.yolov8"
+
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 8
+
+names:
+  0: b_casing
+  1: battery_module
+  2: bms_unit
+  3: busbar
+  4: connector
+  5: high_volt_cable
+  6: low_volt_cable
+  7: nut

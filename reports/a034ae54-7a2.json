@@ -1,0 +1,50 @@
+{
+  "status": "success",
+  "detections": [
+    {
+      "x1": 672.6497192382812,
+      "y1": 609.129638671875,
+      "x2": 987.0732421875,
+      "y2": 695.3560180664062,
+      "class_id": 1,
+      "class_name": "battery_module",
+      "confidence": 0.8310725092887878
+    },
+    {
+      "x1": 0.0,
+      "y1": 16.763992309570312,
+      "x2": 1672.0,
+      "y2": 838.64990234375,
+      "class_id": 0,
+      "class_name": "b_casing",
+      "confidence": 0.41492071747779846
+    },
+    {
+      "x1": 193.6939697265625,
+      "y1": 628.809814453125,
+      "x2": 514.3887939453125,
+      "y2": 715.8501586914062,
+      "class_id": 1,
+      "class_name": "battery_module",
+      "confidence": 0.3232203722000122
+    },
+    {
+      "x1": 0.0,
+      "y1": 3.533468246459961,
+      "x2": 1672.0,
+      "y2": 941.0,
+      "class_id": 0,
+      "class_name": "b_casing",
+      "confidence": 0.30986759066581726
+    }
+  ],
+  "total_detections": 4,
+  "class_counts": {
+    "battery_module": 2,
+    "b_casing": 2
+  },
+  "processing_time_ms": 409.508900003857,
+  "annotated_file": "annotated_68a24d53.jpg",
+  "model_type": "battery_model",
+  "warning": null
+}

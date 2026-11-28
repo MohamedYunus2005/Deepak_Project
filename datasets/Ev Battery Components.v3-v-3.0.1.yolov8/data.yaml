@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 8
+names: ['b_casing', 'battery_module', 'bms_unit', 'busbar', 'connector', 'high_volt_cable', 'low_volt_cable', 'nut']
+
+roboflow:
+  workspace: academic-lsrwt
+  project: ev-battery-components-edfw3
+  version: 3
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/academic-lsrwt/ev-battery-components-edfw3/dataset/3 

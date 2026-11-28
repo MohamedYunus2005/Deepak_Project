@@ -1,0 +1,46 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Model files (large)
+*.pt
+*.pth
+*.onnx
+*.tflite
+
+# Uploads and outputs
+uploads/*
+outputs/*
+reports/history.json
+reports/result_*.json
+
+# Dataset images (download separately)
+datasets/images/
+datasets/labels/
+
+# Training runs
+models/training_runs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+runs/
+
+# Environment files
+.env
+*.env

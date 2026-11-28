@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battery Assembly Vision Inspection | AI Object Detection System</title>
+  <meta name="description" content="AI-powered computer vision system for battery assembly inspection using YOLO object detection. Detect battery cells, modules, connectors, BMS boards, and more." />
+  <meta name="keywords" content="battery inspection, AI, computer vision, YOLO, object detection, assembly verification" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔋</text></svg>" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🔋</div>
+      <div class="logo-title">Battery Vision<br>Inspection</div>
+      <div class="logo-subtitle">PRJ-202611-CSE-001</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" data-page="image" onclick="navigate('image')">
+        <span class="nav-icon">🖼️</span>
+        <span>Image Inspection</span>
+      </a>
+      <a class="nav-item" data-page="video" onclick="navigate('video')">
+        <span class="nav-icon">🎬</span>
+        <span>Video Inspection</span>
+      </a>
+      <a class="nav-item" data-page="live" onclick="navigate('live')">
+        <span class="nav-icon">📸</span>
+        <span>Live Inspection</span>
+        <span class="nav-badge">BETA</span>
+      </a>
+
+      <div class="nav-section-label">Data</div>
+
+      <a class="nav-item" data-page="history" onclick="navigate('history')">
+        <span class="nav-icon">📋</span>
+        <span>Detection History</span>
+      </a>
+      <a class="nav-item" data-page="reports" onclick="navigate('reports')">
+        <span class="nav-icon">📈</span>
+        <span>Reports & Analytics</span>
+      </a>
+
+      <div class="nav-section-label">Tools</div>
+
+      <a class="nav-item" data-page="simulator" onclick="navigate('simulator')">
+        <span class="nav-icon">🔬</span>
+        <span>Assembly Simulator</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="model-status">
+        <div class="model-status-title">AI Model Status</div>
+        <div class="model-status-indicator">
+          <div class="status-dot" id="model-status-dot" style="background:#4a5568"></div>
+          <span id="model-status-text" style="color:var(--text-muted)">Initializing...</span>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:6px;font-family:var(--font-mono)" id="model-name-label"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+  <div class="main-content">
+
+    <!-- Top Header -->
+    <header class="top-header">
+      <div>
+        <div class="page-title" id="header-page-title">Dashboard</div>
+        <div class="page-subtitle" id="header-page-subtitle">Battery Assembly Vision Inspection System</div>
+      </div>
+      <div class="header-actions">
+        <span class="project-id-badge">PRJ-202611-CSE-001</span>
+        <div id="system-clock" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)"></div>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ═══ PAGE: DASHBOARD ═══ -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card stat-teal">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">🔍</div>
+            <div class="stat-value" id="dash-total-inspections">0</div>
+            <div class="stat-label">Total Inspections</div>
+            <div class="stat-trend text-muted">All time</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" id="dash-total-detections">0</div>
+            <div class="stat-label">Components Detected</div>
+            <div class="stat-trend text-muted">Cumulative</div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">🖼️</div>
+            <div class="stat-value" id="dash-total-images">0</div>
+            <div class="stat-label">Images Processed</div>
+            <div class="stat-trend text-muted"></div>
+          </div>
+          <div class="stat-card stat-orange">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">🎬</div>
+            <div class="stat-value" id="dash-total-videos">0</div>
+            <div class="stat-label">Videos Processed</div>
+            <div class="stat-trend text-muted"></div>
+          </div>
+        </div>
+
+        <!-- Model Status Card -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+          <div class="card">
+            <div class="card-title">⚡ Model Status</div>
+            <div id="dash-model-status-banner"></div>
+            <div style="margin-top:8px;font-size:13px" id="dash-model-detail"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">🛡️ System Status</div>
+            <div class="flex items-center gap-8 mb-8">
+              <div class="status-dot green"></div>
+              <span style="font-size:13px">Backend API Online</span>
+            </div>
+            <div class="flex items-center gap-8 mb-8">
+              <div class="status-dot green"></div>
+              <span style="font-size:13px">Detection Engine Ready</span>
+            </div>
+            <div class="flex items-center gap-8 mb-8">
+              <div class="status-dot green"></div>
+              <span style="font-size:13px">Export Services Online</span>
+            </div>
+            <div class="flex items-center gap-8">
+              <div class="status-dot" id="webcam-sys-dot" style="background:var(--text-muted)"></div>
+              <span style="font-size:13px" id="webcam-sys-label">Webcam: Checking...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-20">
+          <div class="card-title">⚡ Quick Actions</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="navigate('image')">🖼️ Inspect Image</button>
+            <button class="btn btn-secondary" onclick="navigate('video')">🎬 Process Video</button>
+            <button class="btn btn-secondary" onclick="navigate('simulator')">🔬 Run Simulator</button>
+            <button class="btn btn-secondary" onclick="navigate('reports')">📊 View Reports</button>
+          </div>
+        </div>
+
+        <!-- Recent History -->
+        <div class="card">
+          <div class="card-title">🕐 Recent Inspections</div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Timestamp</th>
+                  <th>File</th>
+                  <th>Type</th>
+                  <th>Detections</th>
+                  <th>Time (ms)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-history-tbody">
+                <tr><td colspan="7" class="text-muted" style="text-align:center;padding:24px">No inspections yet. Upload an image or video to get started.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: IMAGE INSPECTION ═══ -->
+      <div class="page" id="page-image">
+        <div class="grid-2 mb-20">
+          <!-- Upload Panel -->
+          <div>
+            <div class="card mb-16">
+              <div class="card-title">📁 Upload Image</div>
+              <div class="upload-zone" id="img-upload-zone">
+                <input type="file" id="img-file-input" accept=".jpg,.jpeg,.png,.bmp,.webp" />
+                <div class="upload-icon">🖼️</div>
+                <div class="upload-title">Drop image here or click to browse</div>
+                <div class="upload-subtitle">JPG, JPEG, PNG, BMP, WebP • Max 100MB</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">⚙️ Detection Settings</div>
+              <div class="slider-group mb-16">
+                <div class="slider-label">
+                  Confidence Threshold
+                  <span id="img-conf-val">25%</span>
+                </div>
+                <input type="range" id="img-confidence" min="1" max="99" value="25"
+                  oninput="document.getElementById('img-conf-val').textContent = this.value + '%'" />
+              </div>
+              <div id="img-model-warning"></div>
+              <button class="btn btn-primary w-full btn-lg" id="img-run-btn" onclick="runImageDetection()" disabled>
+                🚀 Run AI Detection
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="card" style="position:relative">
+            <div class="card-title">👁️ Image Preview</div>
+            <div class="loading-overlay" id="img-loading">
+              <div class="spinner"></div>
+              <div class="loading-text">Running AI detection...</div>
+            </div>
+            <div class="image-preview-box" id="img-original-box">
+              <div class="empty-state">
+                <div class="empty-state-icon">🖼️</div>
+                <div class="empty-state-text">Upload an image to preview</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="card" id="img-results-panel" style="display:none">
+          <div class="card-title">📊 Detection Results</div>
+          <div id="img-result-warning" class="mb-16"></div>
+
+          <!-- Summary row -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px" id="img-summary-grid">
+          </div>
+
+          <!-- Images side by side -->
+          <div class="detection-panel mb-20">
+            <div class="relative">
+              <div class="image-preview-box">
+                <div class="image-preview-label">ORIGINAL</div>
+                <img id="img-original-view" src="" alt="Original" />
+              </div>
+            </div>
+            <div class="relative">
+              <div class="image-preview-box scan-effect">
+                <div class="image-preview-label" style="color:var(--accent-teal)">ANNOTATED</div>
+                <img id="img-annotated-view" src="" alt="Annotated" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Class counts -->
+          <div class="mb-20">
+            <div class="card-title">📦 Detected Components</div>
+            <div class="class-counts-grid" id="img-class-counts"></div>
+          </div>
+
+          <!-- Detections table -->
+          <div class="mb-16">
+            <div class="card-title">📋 Detection Details</div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr><th>#</th><th>Component</th><th>Confidence</th><th>Bounding Box</th></tr>
+                </thead>
+                <tbody id="img-detections-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Download buttons -->
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" id="img-download-btn" onclick="downloadAnnotated()" disabled>
+              ⬇️ Download Annotated
+            </button>
+            <button class="btn btn-secondary btn-sm" id="img-json-btn" onclick="downloadJSON()" disabled>
+              📄 Export JSON
+            </button>
+            <button class="btn btn-secondary btn-sm" id="img-csv-btn" onclick="downloadCSV()" disabled>
+              📊 Export CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: VIDEO INSPECTION ═══ -->
+      <div class="page" id="page-video">
+        <div class="grid-2 mb-20">
+          <div>
+            <div class="card mb-16">
+              <div class="card-title">📁 Upload Video</div>
+              <div class="upload-zone" id="vid-upload-zone">
+                <input type="file" id="vid-file-input" accept=".mp4,.avi,.mov,.mkv" />
+                <div class="upload-icon">🎬</div>
+                <div class="upload-title">Drop video here or click to browse</div>
+                <div class="upload-subtitle">MP4, AVI, MOV, MKV • Max 100MB</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">⚙️ Processing Settings</div>
+              <div class="form-group">
+                <label class="form-label">Frame Sampling Interval</label>
+                <input type="number" class="form-number" id="vid-frame-interval" value="5" min="1" max="30" />
+                <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Process every Nth frame (1=all frames, 5=every 5th)</div>
+              </div>
+              <div class="slider-group mb-16">
+                <div class="slider-label">
+                  Confidence Threshold
+                  <span id="vid-conf-val">25%</span>
+                </div>
+                <input type="range" id="vid-confidence" min="1" max="99" value="25"
+                  oninput="document.getElementById('vid-conf-val').textContent = this.value + '%'" />
+              </div>
+              <div style="display:flex;gap:10px">
+                <button class="btn btn-primary" id="vid-start-btn" onclick="startVideoProcessing()" disabled style="flex:1">
+                  ▶️ Start Processing
+                </button>
+                <button class="btn btn-danger btn-sm" id="vid-stop-btn" onclick="stopVideoProcessing()" disabled>
+                  ⏹ Stop
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video preview and progress -->
+          <div>
+            <div class="card mb-16" style="position:relative">
+              <div class="card-title">👁️ Video Preview</div>
+              <video id="vid-preview" controls style="width:100%;border-radius:8px;display:none;background:#000;max-height:280px"></video>
+              <div class="empty-state" id="vid-preview-empty">
+                <div class="empty-state-icon">🎬</div>
+                <div class="empty-state-text">Upload a video to preview</div>
+              </div>
+            </div>
+
+            <div class="card" id="vid-progress-card">
+              <div class="card-title">📡 Processing Progress</div>
+              <div style="margin-bottom:12px">
+                <div class="slider-label mb-4">
+                  <span id="vid-progress-label">Idle</span>
+                  <span id="vid-progress-pct">0%</span>
+                </div>
+                <div class="progress-bar-wrapper">
+                  <div class="progress-bar" id="vid-progress-bar" style="width:0%"></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;text-align:center">
+                <div style="background:var(--bg-elevated);padding:10px;border-radius:6px">
+                  <div class="text-teal text-mono" id="vid-frames-processed">0</div>
+                  <div class="text-muted">Frames</div>
+                </div>
+                <div style="background:var(--bg-elevated);padding:10px;border-radius:6px">
+                  <div class="text-blue text-mono" id="vid-detections-count">0</div>
+                  <div class="text-muted">Detections</div>
+                </div>
+                <div style="background:var(--bg-elevated);padding:10px;border-radius:6px">
+                  <div class="text-orange text-mono" id="vid-fps-measured">—</div>
+                  <div class="text-muted">FPS</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Results -->
+        <div class="card" id="vid-results-card" style="display:none">
+          <div class="card-title">📊 Video Analysis Results</div>
+          <div class="mb-16" id="vid-result-warning"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+            <a class="btn btn-primary btn-sm" id="vid-download-btn" href="#" download style="display:none">
+              ⬇️ Download Annotated Video
+            </a>
+            <button class="btn btn-secondary btn-sm" id="vid-csv-btn" onclick="downloadVideoCSV()" style="display:none">
+              📊 Export CSV
+            </button>
+          </div>
+          <div class="card-title">📦 Component Summary</div>
+          <div class="class-counts-grid" id="vid-class-counts"></div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: LIVE INSPECTION ═══ -->
+      <div class="page" id="page-live">
+        <div class="alert alert-info mb-20">
+          <div class="alert-icon">ℹ️</div>
+          <div>
+            <strong>Live Webcam Inspection (Beta)</strong><br>
+            Real-time detection requires webcam access and processes frames client-side by sending them to the backend.
+            Detection accuracy depends on the loaded model. GPU significantly improves FPS.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card mb-16">
+              <div class="card-title">📸 Camera Controls</div>
+              <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="webcam-start-btn" onclick="startWebcam()">▶️ Start Camera</button>
+                <button class="btn btn-danger" id="webcam-stop-btn" onclick="stopWebcam()" disabled>⏹ Stop Camera</button>
+              </div>
+              <div class="slider-group">
+                <div class="slider-label">
+                  Confidence Threshold
+                  <span id="live-conf-val">40%</span>
+                </div>
+                <input type="range" id="live-confidence" min="1" max="99" value="40"
+                  oninput="document.getElementById('live-conf-val').textContent = this.value + '%'" />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">📊 Live Stats</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="background:var(--bg-elevated);padding:14px;border-radius:8px;text-align:center">
+                  <div class="text-teal" style="font-size:28px;font-weight:800;font-family:var(--font-mono)" id="live-det-count">0</div>
+                  <div class="text-muted" style="font-size:11px">Detections</div>
+                </div>
+                <div style="background:var(--bg-elevated);padding:14px;border-radius:8px;text-align:center">
+                  <div class="text-blue" style="font-size:28px;font-weight:800;font-family:var(--font-mono)" id="live-fps">0</div>
+                  <div class="text-muted" style="font-size:11px">FPS</div>
+                </div>
+              </div>
+              <div class="mt-16">
+                <div class="card-title">Components</div>
+                <div id="live-class-counts" class="class-counts-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="position:relative">
+            <div class="card-title">🎥 Camera Feed</div>
+            <div id="webcam-status-bar" class="alert alert-info mb-8" style="display:none"></div>
+            <video id="webcam-video" autoplay muted playsinline></video>
+            <canvas id="webcam-canvas"></canvas>
+            <div class="empty-state" id="webcam-empty">
+              <div class="empty-state-icon">📸</div>
+              <div class="empty-state-text">Click "Start Camera" to begin live inspection</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: DETECTION HISTORY ═══ -->
+      <div class="page" id="page-history">
+        <div class="card mb-16" style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px">
+          <div class="card-title" style="margin:0">📋 Inspection History</div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-secondary btn-sm" onclick="loadHistory()">🔄 Refresh</button>
+            <a class="btn btn-secondary btn-sm" href="/api/v1/reports/export/csv" download>📊 Export CSV</a>
+            <a class="btn btn-secondary btn-sm" href="/api/v1/reports/export/json" download>📄 Export JSON</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Inspection ID</th>
+                  <th>Date & Time</th>
+                  <th>File</th>
+                  <th>Type</th>
+                  <th>Model</th>
+                  <th>Detections</th>
+                  <th>Time (ms)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr><td colspan="9" class="text-muted" style="text-align:center;padding:32px">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: REPORTS ═══ -->
+      <div class="page" id="page-reports">
+        <div class="stats-grid mb-20">
+          <div class="stat-card stat-teal">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">🔍</div>
+            <div class="stat-value" id="rpt-total">0</div>
+            <div class="stat-label">Total Inspections</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">🖼️</div>
+            <div class="stat-value" id="rpt-images">0</div>
+            <div class="stat-label">Images</div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">🎬</div>
+            <div class="stat-value" id="rpt-videos">0</div>
+            <div class="stat-label">Videos</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-card-accent"></div>
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="rpt-success">0%</div>
+            <div class="stat-label">Success Rate</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-20">
+          <div class="card">
+            <div class="card-title">📦 Component Detection Distribution</div>
+            <div id="rpt-class-chart" class="chart-bar-container">
+              <div class="text-muted" style="font-size:13px;text-align:center;padding:20px">No data yet</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">⚡ Performance Metrics</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-elevated);border-radius:6px">
+                <span style="font-size:13px">Avg Processing Time</span>
+                <span class="text-teal text-mono" id="rpt-avg-time">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-elevated);border-radius:6px">
+                <span style="font-size:13px">Total Detections</span>
+                <span class="text-blue text-mono" id="rpt-total-det">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-elevated);border-radius:6px">
+                <span style="font-size:13px">Simulations Run</span>
+                <span class="text-purple text-mono" id="rpt-sims">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⬇️ Export Reports</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn btn-primary" href="/api/v1/reports/export/json" download>📄 Download JSON Report</a>
+            <a class="btn btn-secondary" href="/api/v1/reports/export/csv" download>📊 Download CSV Report</a>
+            <button class="btn btn-secondary" onclick="loadReports()">🔄 Refresh Data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: SIMULATOR ═══ -->
+      <div class="page" id="page-simulator">
+        <div class="alert alert-sim mb-20">
+          <div class="alert-icon">🔬</div>
+          <div>
+            <strong>Assembly Simulator Mode</strong><br>
+            This generates <em>synthetic</em> battery assembly scenarios for testing and demonstration.
+            Results are clearly simulated and do NOT represent real-world AI inference accuracy.
+            Use Image Inspection for real AI detection.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card mb-16">
+              <div class="card-title">⚙️ Scenario Selection</div>
+              <div class="form-group">
+                <label class="form-label">Assembly Scenario</label>
+                <select class="form-select" id="sim-scenario">
+                  <option value="normal">✅ Normal Assembly</option>
+                  <option value="missing_component">❌ Missing Component</option>
+                  <option value="rotated">⚠️ Rotated Component</option>
+                  <option value="wrong_sequence">🔄 Incorrect Sequence</option>
+                </select>
+              </div>
+              <div id="sim-scenario-desc" class="mb-16" style="font-size:13px;color:var(--text-secondary);padding:10px;background:var(--bg-elevated);border-radius:6px">
+                All expected components present and correctly positioned.
+              </div>
+              <button class="btn btn-primary w-full" onclick="runSimulator()">🔬 Run Simulation</button>
+            </div>
+
+            <div class="card" id="sim-result-card" style="display:none">
+              <div class="card-title">📊 Simulation Result</div>
+              <div id="sim-status-banner" class="mb-12"></div>
+              <div style="font-size:13px;margin-bottom:12px" id="sim-fault-info"></div>
+              <div class="card-title">🔍 Detected Components</div>
+              <div class="class-counts-grid" id="sim-class-counts"></div>
+              <div class="mt-16" id="sim-missing-info"></div>
+            </div>
+          </div>
+
+          <!-- Simulator Canvas -->
+          <div class="card">
+            <div class="card-title">🖼️ Assembly Diagram <span class="badge badge-teal" style="margin-left:4px">SIMULATED</span></div>
+            <div style="position:relative">
+              <div class="loading-overlay" id="sim-loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Running simulation...</div>
+              </div>
+              <canvas id="simulator-canvas" width="800" height="600"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- Scripts -->
+<script src="/static/js/app.js"></script>
+<script src="/static/js/image_inspect.js"></script>
+<script src="/static/js/video_inspect.js"></script>
+<script src="/static/js/live_inspect.js"></script>
+<script src="/static/js/simulator.js"></script>
+<script src="/static/js/history.js"></script>
+<script src="/static/js/reports.js"></script>
+</body>
+</html>
